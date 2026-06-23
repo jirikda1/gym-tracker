@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%8B%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Gym Tracker</title>
+<style>
+:root {
+  --bg: #0b0b0d;
+  --surface: #18181b;
+  --surface-alt: #221f26;
+  --border: #2c2c32;
+  --text: #f4f4f5;
+  --text-muted: #9a9aa2;
+  --accent: #c6ff3d;
+  --accent-dark: #0b0b0d;
+  --accent-2: #ff8a3d;
+  --danger: #ff5c5c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding-bottom: 88px;
+}
+
+header {
+  background: #000000;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-align: center;
+  color: var(--text);
+}
+
+main {
+  max-width: 700px;
+  margin: 20px auto;
+  padding: 0 16px;
+}
+
+.tab-content {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+h2 {
+  margin-top: 0;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+label {
+  display: block;
+  margin-bottom: 16px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+input, select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+
+select option {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+input::placeholder {
+  color: var(--text-muted);
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* date/select native icon visibility on dark bg */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+button {
+  font-family: inherit;
+}
+
+#copy-last-btn {
+  display: block;
+  width: 100%;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-weight: 600;
+  padding: 11px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.add-exercise-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.add-exercise-row input {
+  flex: 1;
+  margin-top: 0;
+}
+
+#add-exercise-btn {
+  background: var(--accent);
+  border: none;
+  color: var(--accent-dark);
+  font-weight: 700;
+  padding: 11px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Karty cviků */
+
+.exercise-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent-2);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.exercise-card.expanded {
+  border-left-color: var(--accent);
+}
+
+.exercise-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.expand-arrow {
+  transition: transform 0.15s;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.exercise-card:not(.expanded) .expand-arrow {
+  transform: rotate(-90deg);
+}
+
+.exercise-card-name {
+  font-weight: 700;
+  flex: 1;
+  color: var(--text);
+}
+
+.exercise-card-summary {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  background: rgba(255,255,255,0.06);
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+
+.remove-exercise-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--danger);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 6px 10px;
+  flex-shrink: 0;
+}
+
+.exercise-card-body {
+  padding: 4px 14px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.exercise-card:not(.expanded) .exercise-card-body {
+  display: none;
+}
+
+.set-row-header {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr auto;
+  gap: 8px;
+  padding: 10px 0 6px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.set-row {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.set-index {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.set-row input {
+  margin-top: 0;
+}
+
+.remove-set-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--danger);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 8px 10px;
+}
+
+.add-set-btn {
+  background: transparent;
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+  padding: 9px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 4px;
+  width: 100%;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-dark);
+  border: none;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  width: 100%;
+}
+
+button.primary:active {
+  opacity: 0.85;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+
+/* Historie */
+
+.workout-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.workout-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.workout-card-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.workout-card-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.use-as-template-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+.delete-workout-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--danger);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+}
+
+.history-exercise {
+  margin-bottom: 10px;
+}
+
+.history-exercise-name {
+  font-weight: 700;
+  margin-bottom: 4px;
+  display: block;
+  color: var(--text);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.empty-msg {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+#progress-chart {
+  width: 100%;
+  height: auto;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+#exercise-select {
+  margin-bottom: 6px;
+}
+
+/* Spodní navigace */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: #000000;
+  border-top: 1px solid var(--border);
+  padding: 6px 0;
+  z-index: 10;
+}
+
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 8px 4px;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.tab-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.tab-btn.active {
+  color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 0 8px;
+  }
+  .tab-content {
+    padding: 14px;
+  }
+  .add-exercise-row {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏋️ GYM TRACKER</h1>
+</header>
+
+<main>
+
+  <!-- NOVÝ TRÉNINK -->
+  <section id="tab-add" class="tab-content active">
+    <h2>Nový trénink</h2>
+    <form id="workout-form">
+      <label>
+        Datum
+        <input type="date" id="workout-date" required>
+      </label>
+
+      <button type="button" id="copy-last-btn" class="secondary">↺ Použít cviky z posledního tréninku</button>
+
+      <div class="add-exercise-row">
+        <input type="text" id="new-exercise-name" list="exercise-names-datalist" placeholder="Název cviku (např. Bench press)">
+        <datalist id="exercise-names-datalist"></datalist>
+        <button type="button" id="add-exercise-btn">+ Přidat cvik</button>
+      </div>
+
+      <div id="exercise-list"></div>
+
+      <hr>
+      <button type="submit" class="primary">Uložit trénink</button>
+    </form>
+  </section>
+
+  <!-- HISTORIE -->
+  <section id="tab-history" class="tab-content">
+    <h2>Historie tréninků</h2>
+    <div id="history-list"></div>
+  </section>
+
+  <!-- PROGRES -->
+  <section id="tab-progress" class="tab-content">
+    <h2>Progres cviku</h2>
+    <label>
+      Vyber cvik
+      <select id="exercise-select"></select>
+    </label>
+    <canvas id="progress-chart" width="800" height="400"></canvas>
+    <p id="progress-empty" class="empty-msg"></p>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="tab-btn active" data-tab="add">
+    <span class="tab-icon">➕</span>
+    <span>Trénink</span>
+  </button>
+  <button class="tab-btn" data-tab="history">
+    <span class="tab-icon">🕘</span>
+    <span>Historie</span>
+  </button>
+  <button class="tab-btn" data-tab="progress">
+    <span class="tab-icon">📈</span>
+    <span>Progres</span>
+  </button>
+</nav>
+
+<template id="exercise-card-template">
+  <div class="exercise-card expanded">
+    <div class="exercise-card-header">
+      <span class="expand-arrow">▾</span>
+      <span class="exercise-card-name"></span>
+      <span class="exercise-card-summary"></span>
+      <button type="button" class="remove-exercise-btn" title="Odstranit cvik">✕</button>
+    </div>
+    <div class="exercise-card-body">
+      <div class="set-row-header">
+        <span></span>
+        <span>Váha (kg)</span>
+        <span>Opakování</span>
+        <span></span>
+      </div>
+      <div class="set-list"></div>
+      <button type="button" class="add-set-btn">+ Přidat sérii</button>
+    </div>
+  </div>
+</template>
+
+<template id="set-row-template">
+  <div class="set-row">
+    <span class="set-index"></span>
+    <input type="number" class="set-weight" placeholder="Váha (kg)" step="0.5" min="0" inputmode="decimal">
+    <input type="number" class="set-reps" placeholder="Opakování" min="1" inputmode="numeric">
+    <button type="button" class="remove-set-btn" title="Odstranit sérii">✕</button>
+  </div>
+</template>
+
+<script>
+// ---------- Ukládání dat (localStorage) ----------
+
+const STORAGE_KEY = "gym-tracker-workouts";
+
+function loadWorkouts() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  const parsed = raw ? JSON.parse(raw) : [];
+  return migrateWorkouts(parsed);
+}
+
+// Stará data ukládala u cviku jedinou váhu/opakování a počet sérií jako číslo.
+// Nový formát má pole "sets" se záznamem váhy a opakování pro každou sérii zvlášť.
+function migrateWorkouts(rawWorkouts) {
+  return rawWorkouts.map(workout => ({
+    ...workout,
+    exercises: workout.exercises.map(ex => {
+      if (Array.isArray(ex.sets)) return ex;
+      const setCount = typeof ex.sets === "number" ? ex.sets : 1;
+      return {
+        name: ex.name,
+        sets: Array.from({ length: setCount }, () => ({ weight: ex.weight, reps: ex.reps }))
+      };
+    })
+  }));
+}
+
+function saveWorkouts(workouts) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(workouts));
+}
+
+let workouts = loadWorkouts();
+
+// ---------- Přepínání záložek ----------
+
+const tabButtons = document.querySelectorAll(".tab-btn");
+const tabContents = document.querySelectorAll(".tab-content");
+
+tabButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    tabButtons.forEach(b => b.classList.remove("active"));
+    tabContents.forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+
+    if (btn.dataset.tab === "history") renderHistory();
+    if (btn.dataset.tab === "progress") {
+      populateExerciseSelect();
+      renderProgressChart();
+    }
+  });
+});
+
+// ---------- Pomocné funkce nad historií cviků ----------
+
+function getAllExerciseNames() {
+  const names = new Set();
+  workouts.forEach(w => w.exercises.forEach(ex => names.add(ex.name)));
+  return [...names].sort((a, b) => a.localeCompare(b, "cs"));
+}
+
+function getMostRecentWorkout() {
+  if (workouts.length === 0) return null;
+  return [...workouts].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)[0];
+}
+
+// Najde poslední záznam sérií pro daný cvik (napříč všemi tréninky), ať se uživatel
+// při dalším tréninku jen přepsal čísla.
+function getLastSetsForExercise(name) {
+  const matches = [];
+  workouts.forEach(w => {
+    w.exercises.forEach(ex => {
+      if (ex.name.toLowerCase() === name.toLowerCase()) {
+        matches.push({ date: w.date, id: w.id, sets: ex.sets });
+      }
+    });
+  });
+  if (matches.length === 0) return null;
+  matches.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  return matches[0].sets.map(s => ({ weight: s.weight, reps: s.reps }));
+}
+
+function populateExerciseDatalist() {
+  const datalist = document.getElementById("exercise-names-datalist");
+  datalist.innerHTML = getAllExerciseNames()
+    .map(name => `<option value="${escapeHtml(name)}"></option>`)
+    .join("");
+}
+
+// ---------- Formulář: nový trénink ----------
+
+const exerciseListEl = document.getElementById("exercise-list");
+const exerciseCardTemplate = document.getElementById("exercise-card-template");
+const setRowTemplate = document.getElementById("set-row-template");
+const workoutForm = document.getElementById("workout-form");
+const dateInput = document.getElementById("workout-date");
+const newExerciseNameInput = document.getElementById("new-exercise-name");
+
+function renumberSets(card) {
+  card.querySelectorAll(".set-row").forEach((row, i) => {
+    row.querySelector(".set-index").textContent = "Série " + (i + 1);
+  });
+}
+
+function refreshSummary(card) {
+  const count = card.querySelectorAll(".set-row").length;
+  const summary = card.querySelector(".exercise-card-summary");
+  summary.textContent = count === 0 ? "bez sérií" : count + (count === 1 ? " série" : " sérií");
+}
+
+function addSetRow(card, prefill) {
+  const row = setRowTemplate.content.firstElementChild.cloneNode(true);
+  if (prefill) {
+    if (prefill.weight !== undefined && prefill.weight !== null) row.querySelector(".set-weight").value = prefill.weight;
+    if (prefill.reps !== undefined && prefill.reps !== null) row.querySelector(".set-reps").value = prefill.reps;
+  }
+  row.querySelector(".remove-set-btn").addEventListener("click", () => {
+    row.remove();
+    renumberSets(card);
+    refreshSummary(card);
+  });
+  card.querySelector(".set-list").appendChild(row);
+  renumberSets(card);
+  refreshSummary(card);
+}
+
+function addExerciseCard(name, prefillSets, expanded) {
+  const card = exerciseCardTemplate.content.firstElementChild.cloneNode(true);
+  card.querySelector(".exercise-card-name").textContent = name;
+  card.classList.toggle("expanded", !!expanded);
+
+  card.querySelector(".exercise-card-header").addEventListener("click", (e) => {
+    if (e.target.closest(".remove-exercise-btn")) return;
+    card.classList.toggle("expanded");
+  });
+
+  card.querySelector(".remove-exercise-btn").addEventListener("click", () => card.remove());
+
+  card.querySelector(".add-set-btn").addEventListener("click", () => {
+    const rows = card.querySelectorAll(".set-row");
+    const lastRow = rows[rows.length - 1];
+    const prefill = lastRow
+      ? { weight: lastRow.querySelector(".set-weight").value, reps: lastRow.querySelector(".set-reps").value }
+      : null;
+    addSetRow(card, prefill);
+  });
+
+  exerciseListEl.appendChild(card);
+
+  if (prefillSets && prefillSets.length > 0) {
+    prefillSets.forEach(s => addSetRow(card, s));
+  } else {
+    addSetRow(card, null);
+  }
+
+  return card;
+}
+
+document.getElementById("add-exercise-btn").addEventListener("click", () => {
+  const name = newExerciseNameInput.value.trim();
+  if (!name) {
+    alert("Zadej název cviku.");
+    return;
+  }
+  addExerciseCard(name, getLastSetsForExercise(name), true);
+  newExerciseNameInput.value = "";
+  newExerciseNameInput.focus();
+});
+
+newExerciseNameInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    document.getElementById("add-exercise-btn").click();
+  }
+});
+
+// Načte cviky a série ze zadaného tréninku do formuláře, ať jen stačí přepsat čísla.
+// Datum se nastaví na dnešek (jde o nový, samostatný záznam, ten původní v historii zůstane).
+function loadWorkoutIntoBuilder(workout) {
+  exerciseListEl.innerHTML = "";
+  workout.exercises.forEach(ex => {
+    addExerciseCard(ex.name, ex.sets.map(s => ({ weight: s.weight, reps: s.reps })), false);
+  });
+  dateInput.value = new Date().toISOString().slice(0, 10);
+}
+
+document.getElementById("copy-last-btn").addEventListener("click", () => {
+  const last = getMostRecentWorkout();
+  if (!last) {
+    alert("Zatím nemáš žádný předchozí trénink, ze kterého by se dalo vycházet.");
+    return;
+  }
+  loadWorkoutIntoBuilder(last);
+});
+
+// Nastav dnešní datum při startu
+dateInput.value = new Date().toISOString().slice(0, 10);
+
+workoutForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const cards = exerciseListEl.querySelectorAll(".exercise-card");
+  const exercises = [];
+
+  cards.forEach(card => {
+    const name = card.querySelector(".exercise-card-name").textContent.trim();
+    const sets = [];
+    card.querySelectorAll(".set-row").forEach(row => {
+      const weight = parseFloat(row.querySelector(".set-weight").value);
+      const reps = parseInt(row.querySelector(".set-reps").value, 10);
+      if (!isNaN(weight) && !isNaN(reps)) {
+        sets.push({ weight, reps });
+      }
+    });
+    if (name && sets.length > 0) {
+      exercises.push({ name, sets });
+    }
+  });
+
+  if (exercises.length === 0) {
+    alert("Přidej alespoň jeden cvik a vyplň u něj alespoň jednu sérii (váha + opakování).");
+    return;
+  }
+
+  workouts.push({
+    id: Date.now(),
+    date: dateInput.value,
+    exercises
+  });
+
+  saveWorkouts(workouts);
+  populateExerciseDatalist();
+
+  // reset formuláře
+  exerciseListEl.innerHTML = "";
+  dateInput.value = new Date().toISOString().slice(0, 10);
+
+  alert("Trénink uložen!");
+});
+
+// ---------- Historie ----------
+
+function renderHistory() {
+  const container = document.getElementById("history-list");
+  container.innerHTML = "";
+
+  if (workouts.length === 0) {
+    container.innerHTML = '<p class="empty-msg">Zatím žádné tréninky. Přidej první v záložce "Nový trénink".</p>';
+    return;
+  }
+
+  const sorted = [...workouts].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+  sorted.forEach(workout => {
+    const card = document.createElement("div");
+    card.className = "workout-card";
+
+    const header = document.createElement("div");
+    header.className = "workout-card-header";
+
+    const title = document.createElement("h3");
+    title.textContent = formatDate(workout.date);
+
+    const actions = document.createElement("div");
+    actions.className = "workout-card-actions";
+
+    const useBtn = document.createElement("button");
+    useBtn.className = "use-as-template-btn";
+    useBtn.textContent = "↺ Použít jako základ";
+    useBtn.title = "Načte tyto cviky a váhy do nového tréninku s dnešním datem, ať jen přepíšeš čísla.";
+    useBtn.addEventListener("click", () => {
+      loadWorkoutIntoBuilder(workout);
+      document.querySelector('.tab-btn[data-tab="add"]').click();
+    });
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "delete-workout-btn";
+    deleteBtn.textContent = "Smazat";
+    deleteBtn.addEventListener("click", () => {
+      if (confirm("Opravdu smazat tento trénink?")) {
+        workouts = workouts.filter(w => w.id !== workout.id);
+        saveWorkouts(workouts);
+        renderHistory();
+      }
+    });
+
+    actions.appendChild(useBtn);
+    actions.appendChild(deleteBtn);
+    header.appendChild(title);
+    header.appendChild(actions);
+    card.appendChild(header);
+
+    workout.exercises.forEach(ex => {
+      const exBlock = document.createElement("div");
+      exBlock.className = "history-exercise";
+      exBlock.innerHTML = `
+        <span class="history-exercise-name">${escapeHtml(ex.name)}</span>
+        <table>
+          <thead><tr><th>Série</th><th>Váha (kg)</th><th>Opakování</th></tr></thead>
+          <tbody>
+            ${ex.sets.map((s, i) => `
+              <tr><td>${i + 1}</td><td>${s.weight}</td><td>${s.reps}</td></tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      card.appendChild(exBlock);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+function formatDate(isoDate) {
+  const [y, m, d] = isoDate.split("-");
+  return `${d}.${m}.${y}`;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ---------- Progres / graf ----------
+
+function populateExerciseSelect() {
+  const select = document.getElementById("exercise-select");
+  const previousValue = select.value;
+  const names = getAllExerciseNames();
+
+  select.innerHTML = "";
+  if (names.length === 0) {
+    select.innerHTML = '<option value="">— žádné cviky —</option>';
+    return;
+  }
+
+  names.forEach(name => {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    select.appendChild(opt);
+  });
+
+  if (names.includes(previousValue)) {
+    select.value = previousValue;
+  }
+}
+
+document.getElementById("exercise-select").addEventListener("change", renderProgressChart);
+
+function renderProgressChart() {
+  const select = document.getElementById("exercise-select");
+  const exerciseName = select.value;
+  const canvas = document.getElementById("progress-chart");
+  const ctx = canvas.getContext("2d");
+  const emptyMsg = document.getElementById("progress-empty");
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (!exerciseName) {
+    emptyMsg.textContent = "Zatím nemáš žádné uložené cviky.";
+    return;
+  }
+
+  // Pro každý trénink najdi nejvyšší váhu ze všech sérií daného cviku
+  const points = [];
+  workouts.forEach(w => {
+    const matching = w.exercises.filter(ex => ex.name === exerciseName);
+    if (matching.length > 0) {
+      const weights = matching.flatMap(ex => ex.sets.map(s => s.weight));
+      if (weights.length > 0) {
+        points.push({ date: w.date, weight: Math.max(...weights) });
+      }
+    }
+  });
+
+  points.sort((a, b) => a.date.localeCompare(b.date));
+
+  if (points.length === 0) {
+    emptyMsg.textContent = "Pro tento cvik nejsou žádná data.";
+    return;
+  }
+
+  emptyMsg.textContent = "";
+  drawLineChart(ctx, canvas.width, canvas.height, points);
+}
+
+function drawLineChart(ctx, width, height, points) {
+  const padding = { top: 30, right: 30, bottom: 50, left: 60 };
+  const chartWidth = width - padding.left - padding.right;
+  const chartHeight = height - padding.top - padding.bottom;
+
+  const weights = points.map(p => p.weight);
+  let minWeight = Math.min(...weights);
+  let maxWeight = Math.max(...weights);
+
+  if (minWeight === maxWeight) {
+    minWeight -= 5;
+    maxWeight += 5;
+  } else {
+    const margin = (maxWeight - minWeight) * 0.15;
+    minWeight -= margin;
+    maxWeight += margin;
+  }
+  minWeight = Math.max(0, minWeight);
+
+  function xFor(i) {
+    if (points.length === 1) return padding.left + chartWidth / 2;
+    return padding.left + (i / (points.length - 1)) * chartWidth;
+  }
+  function yFor(weight) {
+    return padding.top + chartHeight - ((weight - minWeight) / (maxWeight - minWeight)) * chartHeight;
+  }
+
+  // Osy
+  ctx.strokeStyle = "#3a3a42";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padding.left, padding.top);
+  ctx.lineTo(padding.left, padding.top + chartHeight);
+  ctx.lineTo(padding.left + chartWidth, padding.top + chartHeight);
+  ctx.stroke();
+
+  // Vodorovné mřížkové čáry + popisky váhy
+  ctx.fillStyle = "#9a9aa2";
+  ctx.font = "12px sans-serif";
+  ctx.textAlign = "right";
+  const steps = 5;
+  for (let i = 0; i <= steps; i++) {
+    const weight = minWeight + (i / steps) * (maxWeight - minWeight);
+    const y = yFor(weight);
+    ctx.strokeStyle = "#26262c";
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(padding.left + chartWidth, y);
+    ctx.stroke();
+    ctx.fillText(weight.toFixed(1) + " kg", padding.left - 8, y + 4);
+  }
+
+  // Čára progresu
+  ctx.strokeStyle = "#c6ff3d";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  points.forEach((p, i) => {
+    const x = xFor(i);
+    const y = yFor(p.weight);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Body a popisky data/váhy
+  ctx.textAlign = "center";
+  points.forEach((p, i) => {
+    const x = xFor(i);
+    const y = yFor(p.weight);
+
+    ctx.fillStyle = "#c6ff3d";
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f4f4f5";
+    ctx.fillText(p.weight + " kg", x, y - 12);
+
+    ctx.fillStyle = "#9a9aa2";
+    ctx.save();
+    ctx.translate(x, padding.top + chartHeight + 20);
+    ctx.fillText(formatDate(p.date), 0, 0);
+    ctx.restore();
+  });
+}
+
+// ---------- Inicializace ----------
+
+populateExerciseSelect();
+populateExerciseDatalist();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
